@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polynomial Calculator &amp; Data Structure Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          },
+          colors: {
+            brand: {
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca'
+            }
+          },
+          boxShadow: {
+            glass: '0 10px 30px -10px rgba(15, 23, 42, 0.25)',
+            glow: '0 0 24px rgba(99, 102, 241, 0.22)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom subtle styling & smooth glassmorphic enhancements */
+    :root {
+      color-scheme: dark;
+    }
+    html:not(.dark) {
+      color-scheme: light;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .glass-card {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    .bg-mesh-dark {
+      background-color: #070b14;
+      background-image:
+        radial-gradient(at 12% 10%, rgba(99, 102, 241, 0.16) 0px, transparent 45%),
+        radial-gradient(at 88% 15%, rgba(14, 165, 233, 0.12) 0px, transparent 42%),
+        radial-gradient(at 50% 95%, rgba(139, 92, 246, 0.13) 0px, transparent 50%);
+    }
+
+    .bg-mesh-light {
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 12% 10%, rgba(99, 102, 241, 0.11) 0px, transparent 45%),
+        radial-gradient(at 88% 15%, rgba(14, 165, 233, 0.09) 0px, transparent 42%),
+        radial-gradient(at 50% 95%, rgba(139, 92, 246, 0.09) 0px, transparent 50%);
+    }
+
+    /* Custom clean scrollbar for code blocks & trace logs */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    html:not(.dark) ::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.28);
+      border-radius: 9999px;
+    }
+
+    /* Number input spinner cleanup for crisp numeric cells */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.55;
+    }
+
+    .bar-fill {
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeSlideIn 0.25s ease forwards;
+    }
+  </style>
+</head>
+<body class="bg-mesh-dark text-slate-100 min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+  <!-- Main Application Shell -->
+  <div id="app" class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Header Bar -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/70 dark:border-slate-800/80 bg-white/75 dark:bg-slate-950/75 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Title -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0">
+            <!-- Inline SVG Logo -->
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 19c2-6 4-14 8-14s6 14 8 14" />
+              <circle cx="12" cy="5" r="1.5" fill="currentColor" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">
+                Polynomial Calculator &amp; Data Structure Simulator
+              </h1>
+              <span class="hidden md:inline-flex items-center px-2 py-0.5 text-[11px] font-mono font-medium rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                C struct Ploy
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+              Interactive term-array simulator, step-by-step trace &amp; dense vs. sparse representation analyzer
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Theme Toggle & Quick C Source Modal Trigger -->
+        <div class="flex items-center gap-2.5">
+          <button
+            id="openSourceBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700/80 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-indigo-500 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="16 18 22 12 16 6" />
+              <polyline points="8 6 2 12 8 18" />
+            </svg>
+            <span>C Source Code</span>
+          </button>
+
+          <button
+            id="themeToggleBtn"
+            type="button"
+            aria-label="Toggle light and dark theme"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200/80 dark:bg-slate-800/80 dark:hover:bg-slate-700/80 text-slate-700 dark:text-amber-300 border border-slate-200/80 dark:border-slate-700/80 transition cursor-pointer"
+          >
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="sunIcon" class="w-5 h-5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="moonIcon" class="w-5 h-5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Non-blocking Toast / Status Banner -->
+    <div id="toastBanner" class="fixed bottom-5 right-5 z-50 max-w-sm w-full pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+      <div id="toastInner" class="pointer-events-auto rounded-xl px-4 py-3 text-xs sm:text-sm font-medium shadow-xl border backdrop-blur-xl flex items-center justify-between gap-3 bg-slate-900/95 text-white border-slate-700 dark:bg-slate-900/95 dark:text-slate-100 dark:border-slate-700">
+        <span id="toastMessage">Ready</span>
+        <button id="toastClose" type="button" class="text-slate-400 hover:text-white text-xs font-mono cursor-pointer">✕</button>
+      </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- Presets & Quick Test Cases Strip -->
+      <section aria-label="Test Case Presets" class="glass-card rounded-2xl p-4 sm:p-5 bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 shadow-glass">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
+              <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Built-In Presets &amp; Test Cases
+              </h2>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              Load test cases from your C program &amp; presentation slides with one click.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2" id="presetButtonsContainer">
+            <button
+              type="button"
+              data-preset="tc1"
+              class="preset-btn px-3 py-2 rounded-xl text-xs font-medium bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/25 transition cursor-pointer"
+            >
+              TC1: Addition (3x²+4x+5 &amp; 2x²−4x+1)
+            </button>
+            <button
+              type="button"
+              data-preset="tc2"
+              class="preset-btn px-3 py-2 rounded-xl text-xs font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-500/25 transition cursor-pointer"
+            >
+              TC2: Multiplication ((x+1)(x−1))
+            </button>
+            <button
+              type="button"
+              data-preset="tc3"
+              class="preset-btn px-3 py-2 rounded-xl text-xs font-medium bg-violet-500/10 hover:bg-violet-500/20 text-violet-700 dark:text-violet-300 border border-violet-500/25 transition cursor-pointer"
+            >
+              TC3: Evaluation (2x³−3x at x=2)
+            </button>
+            <button
+              type="button"
+              data-preset="tc4"
+              class="preset-btn px-3 py-2 rounded-xl text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/25 transition cursor-pointer"
+            >
+              TC4: Sparse Compare (7x¹⁰+3)
+            </button>
+            <button
+              type="button"
+              data-preset="tc40"
+              class="preset-btn px-3 py-2 rounded-xl text-xs font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 transition cursor-pointer"
+            >
+              Sparse 40th Degree (x⁴⁰+1)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mode / Operation Switcher Tabs -->
+      <section aria-label="Calculator Operations">
+        <div id="modeTabs" role="tablist" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          <button
+            role="tab"
+            type="button"
+            data-mode="add"
+            aria-selected="true"
+            class="mode-tab group flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer border"
+          >
+            <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-current/10">1</span>
+            <span>Addition (A + B)</span>
+          </button>
+
+          <button
+            role="tab"
+            type="button"
+            data-mode="subtract"
+            aria-selected="false"
+            class="mode-tab group flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer border"
+          >
+            <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-current/10">2</span>
+            <span>Subtraction (A − B)</span>
+          </button>
+
+          <button
+            role="tab"
+            type="button"
+            data-mode="multiply"
+            aria-selected="false"
+            class="mode-tab group flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer border"
+          >
+            <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-current/10">3</span>
+            <span>Multiplication (A × B)</span>
+          </button>
+
+          <button
+            role="tab"
+            type="button"
+            data-mode="evaluate"
+            aria-selected="false"
+            class="mode-tab group flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer border"
+          >
+            <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-current/10">4</span>
+            <span>Evaluation P(x)</span>
+          </button>
+
+          <button
+            role="tab"
+            type="button"
+            data-mode="compare"
+            aria-selected="false"
+            class="mode-tab col-span-2 sm:col-span-1 group flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer border"
+          >
+            <span class="font-mono text-xs px-1.5 py-0.5 rounded bg-current/10">5</span>
+            <span>Dense vs. Term</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Primary Workspace Grid: Left = Polynomial Builder, Right = Live Result & Analytics -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: Polynomial Builder (5 cols on lg) -->
+        <section id="builderColumn" class="lg:col-span-5 space-y-5">
+
+          <!-- Polynomial A Card -->
+          <div id="polyACard" class="glass-card rounded-2xl p-5 bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 shadow-glass">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="polyALabel" class="text-sm font-bold text-slate-900 dark:text-white">Polynomial A</span>
+                  <span id="polyACountBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+                    0 terms
+                  </span>
+                </div>
+                <p id="polyADisplay" class="font-mono text-xs sm:text-sm text-indigo-600 dark:text-indigo-300 mt-1 break-words">
+                  0
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button
+                  id="addTermABtn"
+                  type="button"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition cursor-pointer"
+                >
+                  + Term
+                </button>
+                <button
+                  id="clearPolyABtn"
+                  type="button"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-rose-500/15 text-slate-600 hover:text-rose-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-rose-400 transition cursor-pointer"
+                  title="Clear all terms in Polynomial A"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- Term Rows for A -->
+            <div id="polyATermsList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+
+            <!-- Evaluation X Input (Visible in Evaluate mode) -->
+            <div id="evalInputBox" class="hidden mt-4 pt-4 border-t border-slate-200/70 dark:border-slate-800/80">
+              <label for="evalXInput" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                Evaluation Point (Real Number x)
+              </label>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-sm px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/80">
+                  x =
+                </span>
+                <input
+                  id="evalXInput"
+                  type="number"
+                  step="any"
+                  value="2"
+                  class="w-full px-3.5 py-2 rounded-xl font-mono text-sm bg-white dark:bg-slate-950/70 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Polynomial B Card (Visible in Add, Subtract, Multiply modes) -->
+          <div id="polyBCard" class="glass-card rounded-2xl p-5 bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800/80 shadow-glass">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-slate-900 dark:text-white">Polynomial B</span>
+                  <span id="polyBCountBadge" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">
+                    0 terms
+                  </span>
+                </div>
+                <p id="polyBDisplay" class="font-mono text-xs sm:text-sm text-cyan-700 dark:text-cyan-300 mt-1 break-words">
+                  0
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button
+                  id="addTermBBtn"
+                  type="button"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white shadow-sm transition cursor-pointer"
+                >
+                  + Term
+                </button>
+                <button
+                  id="clearPolyBBtn"
+                  type="button"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-rose-500/15 text-slate-600 hover:text-rose-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:text-rose-400 transition cursor-pointer"
+                  title="Clear all terms in Polynomial B"
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- Term Rows for B -->
+            <div id="polyBTermsList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+          </div>
+
+          <!-- Data Structure Specification Mini-Card -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5 bg-white/75 dark:bg-slate-900/65 border border-slate-200/80 dark:border-slate-800/80">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                C Data Structure Layout
+              </h3>
+              <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">sizeof(Ploy) = 8B</span>
+            </div>
+            <pre class="font-mono text-xs leading-relaxed p-3 rounded-xl bg-slate-900 text-slate-100 border border-slate-800 overflow-x-auto"><code>#define MAX_TERMS 51
+#define RES_TERMS 101
+
+typedef struct {
+    int coeff; // 4 bytes
+    int expo;  // 4 bytes
+} Ploy;</code></pre>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-2.5 leading-relaxed">
+              Terms are automatically sorted in <strong class="text-slate-700 dark:text-slate-200">descending exponent order</strong> (<code class="font-mono">sortPoly()</code>) so two-pointer merging and cleanup stay clean and deterministic.
+            </p>
+          </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Operation Output, Dense vs Term Comparison & Step Trace (7 cols on lg) -->
+        <section class="lg:col-span-7 space-y-6">
+
+          <!-- Dynamic Result / Analysis Panel -->
+          <div id="resultPanel" class="glass-card rounded-2xl p-5 sm:p-6 bg-white/85 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/80 shadow-glass animate-fade-in">
+            <!-- Populated dynamically via JS based on active mode -->
+          </div>
+
+          <!-- Step-by-Step C Execution Trace Panel -->
+          <div class="glass-card rounded-2xl p-5 sm:p-6 bg-white/85 dark:bg-slate-900/75 border border-slate-200/80 dark:border-slate-800/80 shadow-glass">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
+                  Step-by-Step C Execution Trace
+                </h3>
+                <p id="traceSubtitle" class="text-xs text-slate-500 dark:text-slate-400">
+                  Trace of term comparisons, exponent matching, and zero-cancellation cleanup
+                </p>
+              </div>
+              <span id="traceStepBadge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                0 steps
+              </span>
+            </div>
+
+            <div id="traceStepsContainer" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200/70 dark:border-slate-800/80 bg-white/60 dark:bg-slate-950/60 backdrop-blur-md mt-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+        <span>Polynomial Calculator &amp; Data Structure Simulator • Ready for GitHub &amp; Vercel Static Hosting</span>
+        <span class="font-mono">Single-file HTML/CSS/JS • Zero external runtime dependencies</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- C Source Code Modal -->
+  <div id="sourceModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="glass-card w-full max-w-4xl max-h-[88vh] flex flex-col rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white font-mono">
+            PolynomialCalulator.c
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Reference C implementation with <code class="font-mono">Ploy</code> struct, descending sort, add/subtract/multiply, evaluation, and dense vs. term array comparison.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="copySourceBtn"
+            type="button"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer"
+          >
+            Copy C Code
+          </button>
+          <button
+            id="closeSourceBtn"
+            type="button"
+            aria-label="Close C source modal"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-auto bg-slate-950 text-slate-100 flex-1">
+        <pre id="cSourceCodeBlock" class="font-mono text-xs leading-relaxed whitespace-pre"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Polynomial Calculator & Data Structure Simulator
+     * Models the C program in PolynomialCalulator.c and Polynomial Calculator.pdf.
+     */
+
+    // Reference C source code for inspection & copying to GitHub
+    const C_SOURCE_CODE = `#include<stdio.h>
+#include<math.h>
+#define MAX_TERMS 51
+#define RES_TERMS 101
+
+typedef struct {
+    int coeff;
+    int expo;
+} Ploy;
+
+void sortPoly(Ploy t[],int *n){
+    for(int i=0;i<*n;i++){
+        for(int j=i+1;j<*n;j++){
+            if(t[i].expo<t[j].expo){
+                Ploy temp=t[i];
+                t[i]=t[j];
+                t[j]=temp;
+            }
+        }
+    }
+}
+
+void createPoly(Ploy t[],int *n){
+    int count,coeff,expo;
+    *n=0;
+
+    printf("Enter number of terms: ");
+    scanf("%d",&count);
+
+    for(int i=0;i<count;i++){
+        printf("Coefficient: ");
+        scanf("%d",&coeff);
+
+        printf("Exponent : ");
+        scanf("%d",&expo);
+
+        t[*n].coeff=coeff;
+        t[*n].expo=expo;
+        (*n)++;
+    }
+    sortPoly(t,n);
+}
+
+void display(Ploy p[],int n){
+    int first=1,count=0;
+
+    for(int i=0;i<n;i++){
+        int c=p[i].coeff;
+        int e=p[i].expo;
+
+        if(c==0) continue;
+
+        if(c<0){
+            printf(" - %d*x^%d",-c,e);
+        }
+        else{
+            if(!first)
+                printf(" + ");
+
+            printf("%d*x^%d",c,e);
+        }
+
+        first=0;
+        count++;
+    }
+
+    if(!count) printf("0");
+}
+
+void add(Ploy A[],int nA,Ploy B[],int nB,Ploy C[],int *nC){
+    *nC=0;
+
+    int i=0,j=0;
+
+    while(i<nA && j<nB){
+        if(A[i].expo==B[j].expo){
+            int sum=A[i].coeff+B[j].coeff;
+
+            if(sum!=0){
+                C[*nC].coeff=sum;
+                C[*nC].expo=A[i].expo;
+                (*nC)++;
+            }
+
+            i++;
+            j++;
+        }
+        else if(A[i].expo>B[j].expo){
+            C[(*nC)++]=A[i++];
+        }
+        else{
+            C[(*nC)++]=B[j++];
+        }
+    }
+
+    while(i<nA){
+        C[(*nC)++]=A[i++];
+    }
+    while(j<nB){
+        C[(*nC)++]=B[j++];
+    }
+}
+
+void subtract(Ploy A[],int nA,Ploy B[],int nB,Ploy C[],int *nC){
+    *nC=0;
+
+    int i=0,j=0;
+
+    while(i<nA && j<nB){
+        if(A[i].expo==B[j].expo){
+            int diff=A[i].coeff-B[j].coeff;
+
+            if(diff!=0){
+                C[*nC].coeff=diff;
+                C[*nC].expo=A[i].expo;
+                (*nC)++;
+            }
+
+            i++;
+            j++;
+        }
+        else if(A[i].expo>B[j].expo)
+            C[(*nC)++]=A[i++];
+        else
+        {
+            C[*nC].coeff=-B[j].coeff;
+            C[*nC].expo=B[j].expo;
+            (*nC)++;
+            j++;
+        }
+    }
+
+    while(i<nA){
+        C[(*nC)++]=A[i++];
+    }
+    
+    while(j<nB){
+        C[*nC].coeff=-B[j].coeff;
+        C[*nC].expo=B[j].expo;
+        (*nC)++;
+        j++;
+    }
+}
+
+void multiply(Ploy A[],int nA,Ploy B[],int nB,Ploy C[],int *nC){
+    *nC=0;
+
+    for(int i=0;i<nA;i++){
+        for(int j=0;j<nB;j++){
+            int coeff=A[i].coeff*B[j].coeff;
+            int expo=A[i].expo+B[j].expo;
+            int k;
+
+            for(k=0;k<*nC;k++){
+                if(C[k].expo==expo){
+                    C[k].coeff+=coeff;
+                    break;
+                }
+            }
+
+            if(k==*nC){
+                C[*nC].coeff=coeff;
+                C[*nC].expo=expo;
+                (*nC)++;
+            }
+        }
+    }
+
+    sortPoly(C,nC);
+
+    int k=0;
+
+    for(int i=0;i<*nC;i++){
+        if(C[i].coeff!=0)
+            C[k++]=C[i];
+    }
+    *nC=k;
+}
+
+double evaluate(Ploy p[],int n,double x){
+    double result=0;
+    for(int i=0;i<n;i++)
+        result+=p[i].coeff*pow(x,p[i].expo);
+    return result;
+}
+
+void comparison(){
+    int n,coeff,expo;
+    Ploy P[RES_TERMS];
+    int pN=0;
+
+    printf("Enter number of terms: ");
+    scanf("%d",&n);
+
+    for(int i=0;i<n;i++){
+        printf("Enter coefficient: ");
+        scanf("%d",&coeff);
+
+        printf("Enter exponent: ");
+        scanf("%d",&expo);
+        P[pN].coeff=coeff;
+        P[pN].expo=expo;
+        pN++;
+    }
+    
+    display(P,pN);
+    int degree=P[0].expo;
+
+    for(int i=1;i<pN;i++){
+        if(P[i].expo>degree)
+            degree=P[i].expo;
+    }
+
+    printf("\\nDense Array Representation:");
+    printf("\\nMemory = %d bytes",(degree+1)*(int)sizeof(int));
+    printf("\\nAddition coefficient operations = %d",degree+1);
+    printf("\\nEvaluation iterations = %d",degree+1);
+    printf("\\nMultiplication pairs = %d\\n",(degree+1)*(degree+1));
+
+    printf("\\nTerm Array Representation:");
+    printf("\\nMemory = %d bytes",pN*(int)sizeof(Ploy));
+    printf("\\nAddition coefficient operations = %d",pN);
+    printf("\\nEvaluation terms = %d",pN);
+    printf("\\nMultiplication term pairs = %d",pN*pN);
+    printf("\\n");
+}`;
+
+    // Presets modeled after test cases in Polynomial Calculator.pdf
+    const PRESETS = {
+      tc1: {
+        label: 'Test Case 1: Addition (3x²+4x+5 & 2x²−4x+1)',
+        mode: 'add',
+        polyA: [
+          { coeff: 3, expo: 2 },
+          { coeff: 4, expo: 1 },
+          { coeff: 5, expo: 0 }
+        ],
+        polyB: [
+          { coeff: 2, expo: 2 },
+          { coeff: -4, expo: 1 },
+          { coeff: 1, expo: 0 }
+        ],
+        evalX: 2
+      },
+      tc2: {
+        label: 'Test Case 2: Multiplication ((x+1)(x−1))',
+        mode: 'multiply',
+        polyA: [
+          { coeff: 1, expo: 1 },
+          { coeff: 1, expo: 0 }
+        ],
+        polyB: [
+          { coeff: 1, expo: 1 },
+          { coeff: -1, expo: 0 }
+        ],
+        evalX: 2
+      },
+      tc3: {
+        label: 'Test Case 3: Evaluation (2x³−3x at x=2)',
+        mode: 'evaluate',
+        polyA: [
+          { coeff: 2, expo: 3 },
+          { coeff: -3, expo: 1 }
+        ],
+        polyB: [
+          { coeff: 1, expo: 1 },
+          { coeff: 1, expo: 0 }
+        ],
+        evalX: 2
+      },
+      tc4: {
+        label: 'Test Case 4: Sparse Comparison (7x¹⁰+3)',
+        mode: 'compare',
+        polyA: [
+          { coeff: 7, expo: 10 },
+          { coeff: 3, expo: 0 }
+        ],
+        polyB: [
+          { coeff: 1, expo: 1 }
+        ],
+        evalX: 2
+      },
+      tc40: {
+        label: 'Sparse 40th Degree (x⁴⁰+1)',
+        mode: 'compare',
+        polyA: [
+          { coeff: 1, expo: 40 },
+          { coeff: 1, expo: 0 }
+        ],
+        polyB: [
+          { coeff: 1, expo: 1 }
+        ],
+        evalX: 2
+      }
+    };
+
+    // Application state
+    const state = {
+      mode: 'add', // 'add' | 'subtract' | 'multiply' | 'evaluate' | 'compare'
+      polyA: [
+        { coeff: 3, expo: 2 },
+        { coeff: 4, expo: 1 },
+        { coeff: 5, expo: 0 }
+      ],
+      polyB: [
+        { coeff: 2, expo: 2 },
+        { coeff: -4, expo: 1 },
+        { coeff: 1, expo: 0 }
+      ],
+      evalX: 2
+    };
+
+    // Toast notification helper (never uses alert/confirm)
+    let toastTimeout = null;
+    function showToast(message) {
+      const banner = document.getElementById('toastBanner');
+      const msgEl = document.getElementById('toastMessage');
+      if (!banner || !msgEl) return;
+
+      msgEl.textContent = message;
+      banner.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+      banner.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+        banner.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    // Safe integer parser
+    function safeInt(val, fallback = 0) {
+      const parsed = parseInt(val, 10);
+      return Number.isNaN(parsed) ? fallback : parsed;
+    }
+
+    // Sort terms in descending exponent order (matches sortPoly in C)
+    function sortTermsDescending(terms) {
+      return [...terms].sort((a, b) => b.expo - a.expo);
+    }
+
+    // Format polynomial in human-readable algebraic form (e.g. 3x² + 4x + 5)
+    function formatAlgebraic(terms) {
+      const sorted = sortTermsDescending(terms).filter((t) => safeInt(t.coeff) !== 0);
+      if (sorted.length === 0) return '0';
+
+      const superscriptMap = {
+        '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+        '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻'
+      };
+      const toSup = (num) => String(num).split('').map((ch) => superscriptMap[ch] || ch).join('');
+
+      let out = '';
+      sorted.forEach((term, idx) => {
+        const c = safeInt(term.coeff);
+        const e = safeInt(term.expo);
+        const absC = Math.abs(c);
+
+        if (idx === 0) {
+          if (c < 0) out += '-';
+        } else {
+          out += c < 0 ? ' − ' : ' + ';
+        }
+
+        if (e === 0) {
+          out += `${absC}`;
+        } else if (e === 1) {
+          out += absC === 1 ? 'x' : `${absC}x`;
+        } else {
+          out += absC === 1 ? `x${toSup(e)}` : `${absC}x${toSup(e)}`;
+        }
+      });
+
+      return out;
+    }
+
+    // Format polynomial in C display() style (e.g. 3*x^2 + 4*x^1 + 5*x^0)
+    function formatCDisplay(terms) {
+      const sorted = sortTermsDescending(terms).filter((t) => safeInt(t.coeff) !== 0);
+      if (sorted.length === 0) return '0';
+
+      let out = '';
+      let first = true;
+      for (const term of sorted) {
+        const c = safeInt(term.coeff);
+        const e = safeInt(term.expo);
+        if (c === 0) continue;
+
+        if (c < 0) {
+          out += ` - ${Math.abs(c)}*x^${e}`;
+        } else {
+          if (!first) out += ' + ';
+          out += `${c}*x^${e}`;
+        }
+        first = false;
+      }
+      return out || '0';
+    }
+
+    // Addition (A + B) with step-by-step trace
+    function computeAddition(rawA, rawB) {
+      const A = sortTermsDescending(rawA);
+      const B = sortTermsDescending(rawB);
+      const C = [];
+      const steps = [];
+
+      let i = 0;
+      let j = 0;
+
+      while (i < A.length && j < B.length) {
+        const a = A[i];
+        const b = B[j];
+
+        if (a.expo === b.expo) {
+          const sum = a.coeff + b.coeff;
+          if (sum !== 0) {
+            C.push({ coeff: sum, expo: a.expo });
+            steps.push({
+              tag: 'MERGE',
+              color: 'indigo',
+              text: `A[${i}].expo (${a.expo}) == B[${j}].expo (${b.expo}) → sum = ${a.coeff} + (${b.coeff}) = ${sum} → appended (${sum}, ${a.expo})`
+            });
+          } else {
+            steps.push({
+              tag: 'CANCEL',
+              color: 'rose',
+              text: `A[${i}].expo (${a.expo}) == B[${j}].expo (${b.expo}) → sum = ${a.coeff} + (${b.coeff}) = 0 → zero-cancellation cleanup (omitted)`
+            });
+          }
+          i++;
+          j++;
+        } else if (a.expo > b.expo) {
+          C.push({ coeff: a.coeff, expo: a.expo });
+          steps.push({
+            tag: 'COPY A',
+            color: 'sky',
+            text: `A[${i}].expo (${a.expo}) > B[${j}].expo (${b.expo}) → copy A[${i}] = (${a.coeff}, ${a.expo})`
+          });
+          i++;
+        } else {
+          C.push({ coeff: b.coeff, expo: b.expo });
+          steps.push({
+            tag: 'COPY B',
+            color: 'cyan',
+            text: `A[${i}].expo (${a.expo}) < B[${j}].expo (${b.expo}) → copy B[${j}] = (${b.coeff}, ${b.expo})`
+          });
+          j++;
+        }
+      }
+
+      while (i < A.length) {
+        C.push({ coeff: A[i].coeff, expo: A[i].expo });
+        steps.push({
+          tag: 'REM A',
+          color: 'sky',
+          text: `Remaining A[${i}] → copy (${A[i].coeff}, ${A[i].expo})`
+        });
+        i++;
+      }
+
+      while (j < B.length) {
+        C.push({ coeff: B[j].coeff, expo: B[j].expo });
+        steps.push({
+          tag: 'REM B',
+          color: 'cyan',
+          text: `Remaining B[${j}] → copy (${B[j].coeff}, ${B[j].expo})`
+        });
+        j++;
+      }
+
+      return { result: C, steps, sortedA: A, sortedB: B };
+    }
+
+    // Subtraction (A - B) with step-by-step trace
+    function computeSubtraction(rawA, rawB) {
+      const A = sortTermsDescending(rawA);
+      const B = sortTermsDescending(rawB);
+      const C = [];
+      const steps = [];
+
+      let i = 0;
+      let j = 0;
+
+      while (i < A.length && j < B.length) {
+        const a = A[i];
+        const b = B[j];
+
+        if (a.expo === b.expo) {
+          const diff = a.coeff - b.coeff;
+          if (diff !== 0) {
+            C.push({ coeff: diff, expo: a.expo });
+            steps.push({
+              tag: 'SUBTRACT',
+              color: 'indigo',
+              text: `A[${i}].expo (${a.expo}) == B[${j}].expo (${b.expo}) → diff = ${a.coeff} - (${b.coeff}) = ${diff} → appended (${diff}, ${a.expo})`
+            });
+          } else {
+            steps.push({
+              tag: 'CANCEL',
+              color: 'rose',
+              text: `A[${i}].expo (${a.expo}) == B[${j}].expo (${b.expo}) → diff = ${a.coeff} - (${b.coeff}) = 0 → zero-cancellation cleanup`
+            });
+          }
+          i++;
+          j++;
+        } else if (a.expo > b.expo) {
+          C.push({ coeff: a.coeff, expo: a.expo });
+          steps.push({
+            tag: 'COPY A',
+            color: 'sky',
+            text: `A[${i}].expo (${a.expo}) > B[${j}].expo (${b.expo}) → copy A[${i}] = (${a.coeff}, ${a.expo})`
+          });
+          i++;
+        } else {
+          const negCoeff = -b.coeff;
+          C.push({ coeff: negCoeff, expo: b.expo });
+          steps.push({
+            tag: 'NEG B',
+            color: 'amber',
+            text: `A[${i}].expo (${a.expo}) < B[${j}].expo (${b.expo}) → negate B[${j}] to (${negCoeff}, ${b.expo})`
+          });
+          j++;
+        }
+      }
+
+      while (i < A.length) {
+        C.push({ coeff: A[i].coeff, expo: A[i].expo });
+        steps.push({
+          tag: 'REM A',
+          color: 'sky',
+          text: `Remaining A[${i}] → copy (${A[i].coeff}, ${A[i].expo})`
+        });
+        i++;
+      }
+
+      while (j < B.length) {
+        const negCoeff = -B[j].coeff;
+        C.push({ coeff: negCoeff, expo: B[j].expo });
+        steps.push({
+          tag: 'REM -B',
+          color: 'amber',
+          text: `Remaining B[${j}] → negate to (${negCoeff}, ${B[j].expo})`
+        });
+        j++;
+      }
+
+      return { result: C, steps, sortedA: A, sortedB: B };
+    }
+
+    // Multiplication (A * B) with pair trace, sorting, and zero cleanup
+    function computeMultiplication(rawA, rawB) {
+      const A = sortTermsDescending(rawA);
+      const B = sortTermsDescending(rawB);
+      const rawProducts = [];
+      const steps = [];
+
+      for (let i = 0; i < A.length; i++) {
+        for (let j = 0; j < B.length; j++) {
+          const coeff = A[i].coeff * B[j].coeff;
+          const expo = A[i].expo + B[j].expo;
+
+          let existing = rawProducts.find((item) => item.expo === expo);
+          if (existing) {
+            existing.coeff += coeff;
+            steps.push({
+              tag: 'COMBINE',
+              color: 'indigo',
+              text: `A[${i}](${A[i].coeff}, ${A[i].expo}) × B[${j}](${B[j].coeff}, ${B[j].expo}) → (${coeff}, ${expo}) combined into existing expo ${expo} (now ${existing.coeff})`
+            });
+          } else {
+            rawProducts.push({ coeff, expo });
+            steps.push({
+              tag: 'PAIR',
+              color: 'cyan',
+              text: `A[${i}](${A[i].coeff}, ${A[i].expo}) × B[${j}](${B[j].coeff}, ${B[j].expo}) → new term (${coeff}, ${expo})`
+            });
+          }
+        }
+      }
+
+      const sorted = sortTermsDescending(rawProducts);
+      steps.push({
+        tag: 'SORT',
+        color: 'violet',
+        text: `sortPoly() arranges ${sorted.length} accumulated exponent group(s) in descending exponent order`
+      });
+
+      const cleaned = [];
+      for (const term of sorted) {
+        if (term.coeff !== 0) {
+          cleaned.push(term);
+        } else {
+          steps.push({
+            tag: 'CLEANUP',
+            color: 'rose',
+            text: `Removed zero-coefficient term at exponent ${term.expo} (coeff == 0)`
+          });
+        }
+      }
+
+      return { result: cleaned, steps, sortedA: A, sortedB: B };
+    }
+
+    // Evaluation P(x)
+    function computeEvaluation(rawA, xVal) {
+      const A = sortTermsDescending(rawA);
+      const x = Number.isFinite(xVal) ? xVal : 0;
+      let total = 0;
+      const breakdown = [];
+      const steps = [];
+
+      A.forEach((term, idx) => {
+        const powerVal = Math.pow(x, term.expo);
+        const termVal = term.coeff * powerVal;
+        total += termVal;
+
+        breakdown.push({
+          index: idx,
+          coeff: term.coeff,
+          expo: term.expo,
+          x,
+          powerVal,
+          termVal
+        });
+
+        steps.push({
+          tag: `TERM ${idx + 1}`,
+          color: 'indigo',
+          text: `${term.coeff} × (${x})^${term.expo} = ${term.coeff} × ${formatNumber(powerVal)} = ${formatNumber(termVal)} (running sum: ${formatNumber(total)})`
+        });
+      });
+
+      return { total, breakdown, steps, sortedA: A, x };
+    }
+
+    // Dense vs. Term Array metrics matching comparison() in PolynomialCalulator.c
+    function computeComparisonMetrics(rawTerms) {
+      const sorted = sortTermsDescending(rawTerms);
+      const pN = sorted.length;
+
+      let degree = 0;
+      if (pN > 0) {
+        degree = sorted[0].expo;
+        for (let i = 1; i < pN; i++) {
+          if (sorted[i].expo > degree) degree = sorted[i].expo;
+        }
+      }
+      const safeDegree = Math.max(0, degree);
+
+      // C program formulas:
+      // Dense: sizeof(int) = 4, indices 0..degree => (degree + 1) slots
+      const denseMemory = (safeDegree + 1) * 4;
+      const denseAddOps = safeDegree + 1;
+      const denseEvalIter = safeDegree + 1;
+      const denseMultPairs = (safeDegree + 1) * (safeDegree + 1);
+
+      // Term Array (Ploy[]): sizeof(Ploy) = 8 (two 4-byte ints: coeff & expo), pN terms
+      const termMemory = pN * 8;
+      const termAddOps = pN;
+      const termEvalTerms = pN;
+      const termMultPairs = pN * pN;
+
+      const steps = [
+        {
+          tag: 'DEGREE',
+          color: 'indigo',
+          text: `Scanned ${pN} stored Ploy term(s) → maximum degree = ${safeDegree}`
+        },
+        {
+          tag: 'DENSE',
+          color: 'amber',
+          text: `Dense int[0..${safeDegree}] needs ${safeDegree + 1} slots × 4 bytes = ${denseMemory} bytes; mult pairs = (${safeDegree + 1})² = ${denseMultPairs}`
+        },
+        {
+          tag: 'SPARSE',
+          color: 'emerald',
+          text: `Term Ploy[${pN}] needs ${pN} structs × 8 bytes = ${termMemory} bytes; mult pairs = ${pN}² = ${termMultPairs}`
+        }
+      ];
+
+      return {
+        sorted,
+        pN,
+        degree: safeDegree,
+        dense: {
+          memory: denseMemory,
+          addOps: denseAddOps,
+          evalIter: denseEvalIter,
+          multPairs: denseMultPairs
+        },
+        term: {
+          memory: termMemory,
+          addOps: termAddOps,
+          evalTerms: termEvalTerms,
+          multPairs: termMultPairs
+        },
+        steps
+      };
+    }
+
+    function formatNumber(n) {
+      if (!Number.isFinite(n)) return String(n);
+      if (Number.isInteger(n)) return String(n);
+      return Number(n.toFixed(6)).toString();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Render term input rows for a polynomial
+    function renderTermRows(containerId, terms, polyKey) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      if (!terms.length) {
+        container.innerHTML = `
+          <div class="text-center py-6 px-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+            No terms added yet. Click <strong>+ Term</strong> or select a preset above.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = terms.map((term, idx) => `
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-slate-100/80 dark:bg-slate-800/65 border border-slate-200/70 dark:border-slate-700/70">
+          <span class="font-mono text-[11px] text-slate-400 w-6 text-center shrink-0">#${idx + 1}</span>
+          <div class="flex-1 grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Coeff</label>
+              <input
+                type="number"
+                data-poly="${polyKey}"
+                data-index="${idx}"
+                data-field="coeff"
+                value="${term.coeff}"
+                class="term-input w-full px-2.5 py-1.5 rounded-lg font-mono text-xs sm:text-sm bg-white dark:bg-slate-950/80 text-slate-900 dark:text-white border border-slate-300/90 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-0.5">Expo</label>
+              <input
+                type="number"
+                data-poly="${polyKey}"
+                data-index="${idx}"
+                data-field="expo"
+                value="${term.expo}"
+                class="term-input w-full px-2.5 py-1.5 rounded-lg font-mono text-xs sm:text-sm bg-white dark:bg-slate-950/80 text-slate-900 dark:text-white border border-slate-300/90 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+          <button
+            type="button"
+            data-remove-poly="${polyKey}"
+            data-remove-index="${idx}"
+            aria-label="Remove term ${idx + 1}"
+            class="remove-term-btn mt-4 p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition cursor-pointer shrink-0"
+            title="Remove term"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+            </svg>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Render step trace badges
+    function renderTrace(steps, subtitle) {
+      const container = document.getElementById('traceStepsContainer');
+      const badge = document.getElementById('traceStepBadge');
+      const subEl = document.getElementById('traceSubtitle');
+
+      if (subEl && subtitle) subEl.textContent = subtitle;
+      if (badge) badge.textContent = `${steps.length} ${steps.length === 1 ? 'step' : 'steps'}`;
+      if (!container) return;
+
+      if (!steps.length) {
+        container.innerHTML = `
+          <div class="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
+            Add polynomial terms to inspect step-by-step execution.
+          </div>
+        `;
+        return;
+      }
+
+      const tagStyles = {
+        indigo: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
+        cyan: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/30',
+        sky: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
+        amber: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
+        violet: 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30',
+        rose: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
+        emerald: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+      };
+
+      container.innerHTML = steps.map((s, idx) => {
+        const cls = tagStyles[s.color] || tagStyles.indigo;
+        return `
+          <div class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-100/75 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 text-xs">
+            <span class="font-mono text-[11px] text-slate-400 pt-0.5 shrink-0">${String(idx + 1).padStart(2, '0')}</span>
+            <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md border shrink-0 ${cls}">${escapeHtml(s.tag)}</span>
+            <span class="font-mono text-slate-700 dark:text-slate-200 leading-relaxed break-words">${escapeHtml(s.text)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Render result panel for Add / Subtract / Multiply
+    function renderBinaryResult(opTitle, symbol, resData, cFuncName) {
+      const panel = document.getElementById('resultPanel');
+      const { result, sortedA, sortedB } = resData;
+      const algRes = formatAlgebraic(result);
+      const cRes = formatCDisplay(result);
+
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/70 dark:border-slate-800/80">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+              C Function: <code class="font-mono">${escapeHtml(cFuncName)}()</code>
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">
+              ${escapeHtml(opTitle)}
+            </h2>
+          </div>
+          <span class="text-xs font-mono px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+            ${result.length} non-zero ${result.length === 1 ? 'term' : 'terms'}
+          </span>
+        </div>
+
+        <!-- Expressions Summary -->
+        <div class="mt-4 space-y-2.5 text-xs sm:text-sm">
+          <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <span class="font-semibold text-slate-500 dark:text-slate-400">A (sorted):</span>
+            <span class="font-mono text-slate-900 dark:text-slate-100">${escapeHtml(formatAlgebraic(sortedA))}</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+            <span class="font-semibold text-slate-500 dark:text-slate-400">B (sorted):</span>
+            <span class="font-mono text-slate-900 dark:text-slate-100">${escapeHtml(formatAlgebraic(sortedB))}</span>
+          </div>
+        </div>
+
+        <!-- Final Output Box -->
+        <div class="mt-5 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-slate-100/60 to-cyan-500/10 dark:from-indigo-500/15 dark:via-slate-800/70 dark:to-cyan-500/15 border border-indigo-500/25">
+          <div class="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-300 mb-1">
+            Resultant Polynomial C (A ${escapeHtml(symbol)} B)
+          </div>
+          <div class="text-xl sm:text-2xl font-bold font-mono text-slate-900 dark:text-white break-words">
+            ${escapeHtml(algRes)}
+          </div>
+          <div class="mt-2 pt-2 border-t border-slate-300/50 dark:border-slate-700/70 text-xs font-mono text-slate-600 dark:text-slate-300 break-words">
+            display(C, nC): <span class="text-indigo-700 dark:text-indigo-300">${escapeHtml(cRes)}</span>
+          </div>
+        </div>
+
+        <!-- Resulting Ploy[] Array Table -->
+        <div class="mt-5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+            Resulting <code class="font-mono">Ploy C[]</code> Array Elements
+          </h3>
+          ${result.length ? `
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+              ${result.map((t, idx) => `
+                <div class="p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 font-mono">
+                  <div class="text-[11px] text-slate-400">C[${idx}]</div>
+                  <div class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">{ coeff: ${t.coeff}, expo: ${t.expo} }</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 text-xs font-mono text-slate-500 dark:text-slate-400">
+              C is empty (0) — all terms cancelled out or input polynomials were zero.
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // Render Evaluation P(x) panel
+    function renderEvaluationResult(evalData) {
+      const panel = document.getElementById('resultPanel');
+      const { total, breakdown, sortedA, x } = evalData;
+
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/70 dark:border-slate-800/80">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-400">
+              C Function: <code class="font-mono">evaluate(p, n, x)</code>
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">
+              Polynomial Evaluation at x = ${escapeHtml(formatNumber(x))}
+            </h2>
+          </div>
+          <span class="text-xs font-mono px-3 py-1 rounded-full bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30">
+            ${breakdown.length} ${breakdown.length === 1 ? 'term' : 'terms'} summed
+          </span>
+        </div>
+
+        <div class="mt-4 p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 text-xs sm:text-sm font-mono flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <span class="text-slate-500 dark:text-slate-400">P(x):</span>
+          <span class="text-slate-900 dark:text-slate-100">${escapeHtml(formatAlgebraic(sortedA))}</span>
+        </div>
+
+        <div class="mt-5 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-violet-500/10 via-slate-100/60 to-indigo-500/10 dark:from-violet-500/15 dark:via-slate-800/70 dark:to-indigo-500/15 border border-violet-500/25">
+          <div class="text-xs font-semibold uppercase tracking-wider text-violet-600 dark:text-violet-300 mb-1">
+            Evaluated Value P(${escapeHtml(formatNumber(x))})
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold font-mono text-slate-900 dark:text-white">
+            ${escapeHtml(formatNumber(total))}
+          </div>
+        </div>
+
+        <div class="mt-5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+            Term-by-Term Breakdown (<code class="font-mono">coeff * pow(x, expo)</code>)
+          </h3>
+          <div class="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-slate-800">
+            <table class="w-full text-left text-xs font-mono">
+              <thead class="bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300">
+                <tr>
+                  <th class="py-2.5 px-3">Term</th>
+                  <th class="py-2.5 px-3">coeff</th>
+                  <th class="py-2.5 px-3">expo</th>
+                  <th class="py-2.5 px-3">x^expo</th>
+                  <th class="py-2.5 px-3">Contribution</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200/70 dark:divide-slate-800/70">
+                ${breakdown.length ? breakdown.map((row) => `
+                  <tr class="bg-white/50 dark:bg-slate-900/40">
+                    <td class="py-2.5 px-3 text-slate-500">p[${row.index}]</td>
+                    <td class="py-2.5 px-3 text-slate-900 dark:text-white">${row.coeff}</td>
+                    <td class="py-2.5 px-3 text-slate-900 dark:text-white">${row.expo}</td>
+                    <td class="py-2.5 px-3 text-cyan-700 dark:text-cyan-300">${escapeHtml(formatNumber(row.powerVal))}</td>
+                    <td class="py-2.5 px-3 font-bold text-indigo-700 dark:text-indigo-300">${escapeHtml(formatNumber(row.termVal))}</td>
+                  </tr>
+                `).join('') : `
+                  <tr>
+                    <td colspan="5" class="py-4 px-3 text-center text-slate-500">No terms in polynomial (result = 0).</td>
+                  </tr>
+                `}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // Helper for visual comparison bars
+    function barPct(valA, valB) {
+      const maxVal = Math.max(valA, valB, 1);
+      return Math.max(4, Math.min(100, Math.round((valA / maxVal) * 100)));
+    }
+
+    // Render Dense vs. Term Array Comparison panel
+    function renderComparisonResult(compData) {
+      const panel = document.getElementById('resultPanel');
+      const { sorted, pN, degree, dense, term } = compData;
+
+      const memSaved = dense.memory - term.memory;
+      const verdictBadge = memSaved > 0
+        ? `Term Array saves ${memSaved} bytes (${Math.round((memSaved / Math.max(dense.memory, 1)) * 100)}% less memory)`
+        : memSaved < 0
+          ? `Dense Array uses ${Math.abs(memSaved)} fewer bytes for dense low-degree input`
+          : 'Equal memory footprint';
+
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200/70 dark:border-slate-800/80">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              C Function: <code class="font-mono">comparison()</code> • <code class="font-mono">sizeof(int)=4</code>, <code class="font-mono">sizeof(Ploy)=8</code>
+            </span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">
+              Dense Array vs. Term Array Representation
+            </h2>
+          </div>
+          <span class="text-xs font-mono px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+            ${escapeHtml(verdictBadge)}
+          </span>
+        </div>
+
+        <div class="mt-4 p-3 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 text-xs sm:text-sm font-mono flex flex-wrap items-center justify-between gap-2">
+          <span>Polynomial: <strong class="text-slate-900 dark:text-white">${escapeHtml(formatAlgebraic(sorted))}</strong></span>
+          <span class="text-slate-500 dark:text-slate-400">Degree = <strong class="text-indigo-600 dark:text-indigo-300">${degree}</strong> • Stored Terms (pN) = <strong class="text-emerald-600 dark:text-emerald-300">${pN}</strong></span>
+        </div>
+
+        <!-- Side-by-Side Metric Cards -->
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Dense Array Card -->
+          <div class="p-4 rounded-2xl bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/25 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-amber-800 dark:text-amber-300">Dense Array Representation</h3>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">int[0..${degree}]</span>
+            </div>
+            <div class="text-xs font-mono space-y-1.5 text-slate-700 dark:text-slate-200">
+              <div class="flex justify-between">
+                <span>Memory ((degree+1)*4):</span>
+                <strong class="text-amber-700 dark:text-amber-300">${dense.memory} bytes</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>Addition coeff ops (degree+1):</span>
+                <strong>${dense.addOps}</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>Evaluation iterations (degree+1):</span>
+                <strong>${dense.evalIter}</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>Multiplication pairs ((degree+1)²):</span>
+                <strong>${dense.multPairs}</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Term Array Card -->
+          <div class="p-4 rounded-2xl bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/25 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-emerald-800 dark:text-emerald-300">Term Array Representation</h3>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Ploy[${pN}]</span>
+            </div>
+            <div class="text-xs font-mono space-y-1.5 text-slate-700 dark:text-slate-200">
+              <div class="flex justify-between">
+                <span>Memory (pN*8):</span>
+                <strong class="text-emerald-700 dark:text-emerald-300">${term.memory} bytes</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>Addition coeff ops (pN):</span>
+                <strong>${term.addOps}</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>Evaluation terms (pN):</span>
+                <strong>${term.evalTerms}</strong>
+              </div>
+              <div class="flex justify-between">
+                <span>Multiplication pairs (pN²):</span>
+                <strong>${term.multPairs}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Comparison Bars -->
+        <div class="mt-5 space-y-3.5 p-4 rounded-2xl bg-slate-100/75 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Visual Metric Comparison
+          </h3>
+
+          <!-- Memory Bar -->
+          <div class="space-y-1 text-xs font-mono">
+            <div class="flex justify-between text-slate-600 dark:text-slate-300">
+              <span>Memory Footprint (Bytes)</span>
+              <span>Dense: ${dense.memory}B vs Term: ${term.memory}B</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div class="bar-fill h-full bg-amber-500 rounded-full" style="width: ${barPct(dense.memory, term.memory)}%"></div>
+            </div>
+            <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div class="bar-fill h-full bg-emerald-500 rounded-full" style="width: ${barPct(term.memory, dense.memory)}%"></div>
+            </div>
+          </div>
+
+          <!-- Multiplication Pairs Bar -->
+          <div class="space-y-1 text-xs font-mono pt-1">
+            <div class="flex justify-between text-slate-600 dark:text-slate-300">
+              <span>Multiplication Term Pairs</span>
+              <span>Dense: ${dense.multPairs} vs Term: ${term.multPairs}</span>
+            </div>
+            <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div class="bar-fill h-full bg-amber-500/80 rounded-full" style="width: ${barPct(dense.multPairs, term.multPairs)}%"></div>
+            </div>
+            <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div class="bar-fill h-full bg-emerald-500/80 rounded-full" style="width: ${barPct(term.multPairs, dense.multPairs)}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- When Each Representation Wins -->
+        <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
+          <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="font-bold text-slate-900 dark:text-white mb-1">When Dense Array Wins</div>
+            <p class="text-slate-600 dark:text-slate-300">
+              Best for <strong>dense polynomials</strong> of modest degree where most powers from <code class="font-mono">0</code> to <code class="font-mono">degree</code> have non-zero coefficients. Direct index lookup (<code class="font-mono">arr[expo]</code>) avoids exponent search loops.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+            <div class="font-bold text-slate-900 dark:text-white mb-1">When Term Array (<code class="font-mono">Ploy[]</code>) Wins</div>
+            <p class="text-slate-600 dark:text-slate-300">
+              Best for <strong>sparse polynomials</strong> with high exponents and few non-zero terms (such as <code class="font-mono">x⁴⁰ + 1</code> or <code class="font-mono">7x¹⁰ + 3</code>), saving substantial memory and skipping zero-coefficient iterations.
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    // Update mode tab active styles
+    function updateModeTabs() {
+      const tabs = document.querySelectorAll('.mode-tab');
+      tabs.forEach((tab) => {
+        const isActive = tab.dataset.mode === state.mode;
+        tab.setAttribute('aria-selected', String(isActive));
+        tab.classList.remove(
+          'bg-indigo-600', 'text-white', 'border-indigo-600', 'shadow-md', 'shadow-indigo-500/25',
+          'bg-white/80', 'dark:bg-slate-900/70', 'text-slate-700', 'dark:text-slate-300',
+          'border-slate-200/80', 'dark:border-slate-800/80', 'hover:border-indigo-400/60'
+        );
+
+        if (isActive) {
+          tab.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600', 'shadow-md', 'shadow-indigo-500/25');
+        } else {
+          tab.classList.add(
+            'bg-white/80', 'dark:bg-slate-900/70',
+            'text-slate-700', 'dark:text-slate-300',
+            'border-slate-200/80', 'dark:border-slate-800/80',
+            'hover:border-indigo-400/60'
+          );
+        }
+      });
+    }
+
+    // Main render orchestration
+    function renderAll() {
+      updateModeTabs();
+
+      const polyBCard = document.getElementById('polyBCard');
+      const evalInputBox = document.getElementById('evalInputBox');
+      const polyALabel = document.getElementById('polyALabel');
+
+      const usesB = state.mode === 'add' || state.mode === 'subtract' || state.mode === 'multiply';
+      const isEval = state.mode === 'evaluate';
+      const isCompare = state.mode === 'compare';
+
+      if (polyBCard) polyBCard.classList.toggle('hidden', !usesB);
+      if (evalInputBox) evalInputBox.classList.toggle('hidden', !isEval);
+      if (polyALabel) {
+        polyALabel.textContent = isCompare
+          ? 'Polynomial P (Comparison Target)'
+          : isEval
+            ? 'Polynomial P(x)'
+            : 'Polynomial A';
+      }
+
+      // Update A & B headers & term lists
+      const sortedA = sortTermsDescending(state.polyA);
+      const sortedB = sortTermsDescending(state.polyB);
+
+      const polyACount = document.getElementById('polyACountBadge');
+      const polyADisp = document.getElementById('polyADisplay');
+      if (polyACount) polyACount.textContent = `${sortedA.length} ${sortedA.length === 1 ? 'term' : 'terms'}`;
+      if (polyADisp) polyADisp.textContent = formatAlgebraic(sortedA);
+
+      const polyBCount = document.getElementById('polyBCountBadge');
+      const polyBDisp = document.getElementById('polyBDisplay');
+      if (polyBCount) polyBCount.textContent = `${sortedB.length} ${sortedB.length === 1 ? 'term' : 'terms'}`;
+      if (polyBDisp) polyBDisp.textContent = formatAlgebraic(sortedB);
+
+      renderTermRows('polyATermsList', state.polyA, 'polyA');
+      renderTermRows('polyBTermsList', state.polyB, 'polyB');
+
+      // Compute & render active operation
+      if (state.mode === 'add') {
+        const res = computeAddition(state.polyA, state.polyB);
+        renderBinaryResult('Polynomial Addition (A + B)', '+', res, 'add');
+        renderTrace(res.steps, 'Two-pointer descending exponent merge with zero-cancellation check');
+      } else if (state.mode === 'subtract') {
+        const res = computeSubtraction(state.polyA, state.polyB);
+        renderBinaryResult('Polynomial Subtraction (A − B)', '−', res, 'subtract');
+        renderTrace(res.steps, 'Two-pointer exponent comparison with sign negation for B terms');
+      } else if (state.mode === 'multiply') {
+        const res = computeMultiplication(state.polyA, state.polyB);
+        renderBinaryResult('Polynomial Multiplication (A × B)', '×', res, 'multiply');
+        renderTrace(res.steps, 'Nested term-pair multiplication, exponent accumulation, sortPoly(), and zero cleanup');
+      } else if (isEval) {
+        const evalRes = computeEvaluation(state.polyA, state.evalX);
+        renderEvaluationResult(evalRes);
+        renderTrace(evalRes.steps, `Evaluating each term coeff * pow(${formatNumber(evalRes.x)}, expo)`);
+      } else if (isCompare) {
+        const compRes = computeComparisonMetrics(state.polyA);
+        renderComparisonResult(compRes);
+        renderTrace(compRes.steps, 'Comparing Dense int[0..degree] vs. Sparse Ploy[] array formulas');
+      }
+    }
+
+    // Apply a built-in test case preset
+    function applyPreset(presetKey) {
+      const preset = PRESETS[presetKey];
+      if (!preset) return;
+
+      state.mode = preset.mode;
+      state.polyA = preset.polyA.map((t) => ({ ...t }));
+      state.polyB = preset.polyB.map((t) => ({ ...t }));
+      state.evalX = preset.evalX;
+
+      const evalInput = document.getElementById('evalXInput');
+      if (evalInput) evalInput.value = String(preset.evalX);
+
+      renderAll();
+      showToast(`Loaded ${preset.label}`);
+    }
+
+    // Theme management (persisted in localStorage)
+    function initTheme() {
+      const savedTheme = localStorage.getItem('polySimTheme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const useDark = savedTheme ? savedTheme === 'dark' : prefersDark;
+      setTheme(useDark);
+    }
+
+    function setTheme(isDark) {
+      const html = document.documentElement;
+      const body = document.body;
+
+      if (isDark) {
+        html.classList.add('dark');
+        body.classList.remove('bg-mesh-light', 'text-slate-900');
+        body.classList.add('bg-mesh-dark', 'text-slate-100');
+      } else {
+        html.classList.remove('dark');
+        body.classList.remove('bg-mesh-dark', 'text-slate-100');
+        body.classList.add('bg-mesh-light', 'text-slate-900');
+      }
+      localStorage.setItem('polySimTheme', isDark ? 'dark' : 'light');
+    }
+
+    // Clipboard copy helper with fallback for sandboxed iframes
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('Copied C source code to clipboard!'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast('Copied C source code to clipboard!');
+      } catch (err) {
+        showToast('Unable to copy automatically; select and copy manually.');
+      }
+    }
+
+    // Attach all event listeners safely
+    function bindEvents() {
+      // Mode tabs
+      document.querySelectorAll('.mode-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.mode = tab.dataset.mode;
+          renderAll();
+        });
+      });
+
+      // Preset buttons
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          applyPreset(btn.dataset.preset);
+        });
+      });
+
+      // Add / Clear buttons for A and B
+      document.getElementById('addTermABtn')?.addEventListener('click', () => {
+        state.polyA.push({ coeff: 1, expo: 0 });
+        renderAll();
+      });
+
+      document.getElementById('clearPolyABtn')?.addEventListener('click', () => {
+        state.polyA = [];
+        renderAll();
+        showToast('Cleared Polynomial A terms');
+      });
+
+      document.getElementById('addTermBBtn')?.addEventListener('click', () => {
+        state.polyB.push({ coeff: 1, expo: 0 });
+        renderAll();
+      });
+
+      document.getElementById('clearPolyBBtn')?.addEventListener('click', () => {
+        state.polyB = [];
+        renderAll();
+        showToast('Cleared Polynomial B terms');
+      });
+
+      // Delegated term edits & deletions
+      document.getElementById('builderColumn')?.addEventListener('input', (e) => {
+        const target = e.target;
+        if (!target.classList.contains('term-input')) return;
+
+        const polyKey = target.dataset.poly;
+        const idx = safeInt(target.dataset.index, -1);
+        const field = target.dataset.field;
+        if (!state[polyKey] || idx < 0 || idx >= state[polyKey].length) return;
+
+        state[polyKey][idx][field] = safeInt(target.value, 0);
+
+        // Update live algebraic previews & results without destroying active input focus
+        const sortedA = sortTermsDescending(state.polyA);
+        const sortedB = sortTermsDescending(state.polyB);
+        const polyACount = document.getElementById('polyACountBadge');
+        const polyADisp = document.getElementById('polyADisplay');
+        const polyBCount = document.getElementById('polyBCountBadge');
+        const polyBDisp = document.getElementById('polyBDisplay');
+        if (polyACount) polyACount.textContent = `${sortedA.length} ${sortedA.length === 1 ? 'term' : 'terms'}`;
+        if (polyADisp) polyADisp.textContent = formatAlgebraic(sortedA);
+        if (polyBCount) polyBCount.textContent = `${sortedB.length} ${sortedB.length === 1 ? 'term' : 'terms'}`;
+        if (polyBDisp) polyBDisp.textContent = formatAlgebraic(sortedB);
+
+        if (state.mode === 'add') {
+          const res = computeAddition(state.polyA, state.polyB);
+          renderBinaryResult('Polynomial Addition (A + B)', '+', res, 'add');
+          renderTrace(res.steps, 'Two-pointer descending exponent merge with zero-cancellation check');
+        } else if (state.mode === 'subtract') {
+          const res = computeSubtraction(state.polyA, state.polyB);
+          renderBinaryResult('Polynomial Subtraction (A − B)', '−', res, 'subtract');
+          renderTrace(res.steps, 'Two-pointer exponent comparison with sign negation for B terms');
+        } else if (state.mode === 'multiply') {
+          const res = computeMultiplication(state.polyA, state.polyB);
+          renderBinaryResult('Polynomial Multiplication (A × B)', '×', res, 'multiply');
+          renderTrace(res.steps, 'Nested term-pair multiplication, exponent accumulation, sortPoly(), and zero cleanup');
+        } else if (state.mode === 'evaluate') {
+          const evalRes = computeEvaluation(state.polyA, state.evalX);
+          renderEvaluationResult(evalRes);
+          renderTrace(evalRes.steps, `Evaluating each term coeff * pow(${formatNumber(evalRes.x)}, expo)`);
+        } else if (state.mode === 'compare') {
+          const compRes = computeComparisonMetrics(state.polyA);
+          renderComparisonResult(compRes);
+          renderTrace(compRes.steps, 'Comparing Dense int[0..degree] vs. Sparse Ploy[] array formulas');
+        }
+      });
+
+      document.getElementById('builderColumn')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.remove-term-btn');
+        if (!btn) return;
+
+        const polyKey = btn.dataset.removePoly;
+        const idx = safeInt(btn.dataset.removeIndex, -1);
+        if (!state[polyKey] || idx < 0 || idx >= state[polyKey].length) return;
+
+        state[polyKey].splice(idx, 1);
+        renderAll();
+      });
+
+      // Evaluation x value input
+      document.getElementById('evalXInput')?.addEventListener('input', (e) => {
+        const parsed = parseFloat(e.target.value);
+        state.evalX = Number.isFinite(parsed) ? parsed : 0;
+        if (state.mode === 'evaluate') {
+          const evalRes = computeEvaluation(state.polyA, state.evalX);
+          renderEvaluationResult(evalRes);
+          renderTrace(evalRes.steps, `Evaluating each term coeff * pow(${formatNumber(evalRes.x)}, expo)`);
+        }
+      });
+
+      // Theme toggle button
+      document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+        const currentlyDark = document.documentElement.classList.contains('dark');
+        setTheme(!currentlyDark);
+      });
+
+      // Toast close button
+      document.getElementById('toastClose')?.addEventListener('click', () => {
+        const banner = document.getElementById('toastBanner');
+        if (banner) {
+          banner.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+          banner.classList.remove('opacity-100', 'translate-y-0');
+        }
+      });
+
+      // C Source Modal controls
+      const sourceModal = document.getElementById('sourceModal');
+      const codeBlock = document.getElementById('cSourceCodeBlock');
+      if (codeBlock) codeBlock.textContent = C_SOURCE_CODE;
+
+      document.getElementById('openSourceBtn')?.addEventListener('click', () => {
+        if (!sourceModal) return;
+        sourceModal.classList.remove('hidden');
+        sourceModal.classList.add('flex');
+      });
+
+      document.getElementById('closeSourceBtn')?.addEventListener('click', () => {
+        if (!sourceModal) return;
+        sourceModal.classList.add('hidden');
+        sourceModal.classList.remove('flex');
+      });
+
+      sourceModal?.addEventListener('click', (e) => {
+        if (e.target === sourceModal) {
+          sourceModal.classList.add('hidden');
+          sourceModal.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('copySourceBtn')?.addEventListener('click', () => {
+        copyTextToClipboard(C_SOURCE_CODE);
+      });
+    }
+
+    // Initialize application on DOM ready
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        initTheme();
+        bindEvents();
+        renderAll();
+      } catch (err) {
+        console.error('Simulator initialization error:', err);
+        showToast('Something went wrong initializing the simulator.');
+      }
+    });
+  </script>
+</body>
+</html>
